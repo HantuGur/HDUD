@@ -1,0 +1,18 @@
+{
+  "group": "8",
+  "kelas": "Industrial Engineering Class 2",
+  "members": [
+    {
+      "name": "Nama Ketua",
+      "id": "00123456789"
+    },
+    {
+      "name": "Nama Anggota 1",
+      "id": "00123456790"
+    },
+    {
+      "name": "Nama Anggota 2",
+      "id": "00123456791"
+    }
+  ]
+}
