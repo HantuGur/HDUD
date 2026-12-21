@@ -1,0 +1,76 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8">
+<style>
+  * {box-sizing:border-box}
+  html,body {margin:0;overflow:hidden;background:transparent;color:#555752;}
+  main {width:100%;position:relative;aspect-ratio:1.39;max-height:488px}
+  canvas {display:block;width:100%;height:100%;cursor:grab;touch-action:none}
+  canvas:active{cursor:grabbing}
+  canvas:focus-visible,button:focus-visible{outline:2px solid #d64117;outline-offset:-2px}
+  .foot {position:absolute;bottom:2.3%;width:100%;display:flex;align-items:center;justify-content:center;gap:9px;font:13px Arial, sans-serif;pointer-events:none}
+  button {margin:0;background:transparent;border:0;cursor:pointer;display:flex;align-items:center;color:#1b1b19;gap:8px;position:absolute;right:4%;bottom:1%;padding:7px; border-radius:50%}
+  button:hover{background:#eee9df}
+  @media(max-width:420px){.foot{font-size:11px}button{bottom:0}}
+</style></head><body>
+<main>
+<canvas tabindex="0" aria-label="Torus tiga dimensi. Seret atau tekan tombol panah untuk memutar. Tekan Home untuk posisi awal."></canvas>
+<div class="foot"><svg height="17" width="17" stroke="currentColor" stroke-width="1.45" fill="none" viewBox="0 0 24 24"><path d="M3 12h18M12 3v18m-5-5 5 5 5-5M7 8l5-5 5 5M8 7l-5 5 5 5M16 7l5 5-5 5"/></svg>Seret untuk memutar</div>
+<button type="button" aria-label="Kembalikan sudut awal" title="Kembalikan sudut awal"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 11a9 9 0 1 1 2 7M3 4v7h7"/></svg></button>
+</main>
+<script>
+const el=document.querySelector("canvas"), c=el.getContext("2d");
+const {cos,sin,PI}=Math;
+let tilt,roll,dx,dy,held=false,scheduled=false;
+function start(){tilt=.93;roll=-.48;draw()}
+function draw(){
+ scheduled=false;
+ const w=el.clientWidth,h=el.clientHeight,d=Math.min(devicePixelRatio*1.6,3);
+ if (!w||!h)return;
+ el.width=w*d;el.height=h*d;
+ const scale=Math.min(w/620,h/442);
+ c.setTransform(scale*d,0,0,scale*d,w*d*.50,h*d*.472);
+ // Faint coordinate paper with a fading edge.
+ let bg=c.createRadialGradient(0,0,68,0,0,301);
+ bg.addColorStop(0,"rgba(60,56,45,.22)");bg.addColorStop(1,"rgba(60,56,45,0)");
+ c.strokeStyle=bg;c.lineWidth=.65;c.beginPath();
+ for(let i=-300;i<=300;i+=25){c.moveTo(i,-190);c.lineTo(i,190);c.moveTo(-310,i);c.lineTo(310,i)}
+ c.stroke();
+ function axis(x,y,title){
+  c.save();c.rotate(Math.atan2(y,x));let L=Math.hypot(x,y);
+  c.strokeStyle="#5d5d55";c.lineWidth=1;c.setLineDash([4,4]);c.beginPath();c.moveTo(-L+8,0);c.lineTo(0,0);c.stroke();
+  c.setLineDash([]);c.beginPath();c.moveTo(0,0);c.lineTo(L-7,0);c.stroke();c.fillStyle="#33352f";c.beginPath();c.moveTo(L,0);c.lineTo(L-9,3.6);c.lineTo(L-9,-3.6);c.fill();c.restore();
+  c.font="italic 21px Georgia, serif";c.fillStyle="#262621";c.textAlign="center";
+  c.fillText(title,x+(title=="z"?-12:10),y+(title=="z"?5:-4));
+ }
+ axis(250,98,"x");axis(256,-98,"y");axis(0,-194,"z");
+ // Orthographic projection of an actual torus. Rotation about x, then z.
+ const ct=cos(tilt),st=sin(tilt),cr=cos(roll),sr=sin(roll);
+ function point(u,v){
+   const fit=Math.min(1,175/(65+152*Math.hypot(sr,cr*ct)));let R=fit*(152+65*cos(v)),x=R*cos(u),y=R*sin(u),z=fit*65*sin(v);
+   return [x*cr-(y*ct-z*st)*sr,x*sr+(y*ct-z*st)*cr,y*st+z*ct];
+ }
+ const m=64,n=28,du=2*PI/m,dv=2*PI/n;
+ const vertices=Array.from({length:m},(_,i)=>Array.from({length:n},(_,j)=>point(i*du,j*dv)));
+ const faces=[];
+ for(let i=0;i<m;i++)for(let j=0;j<n;j++){
+    const u=(i+.5)*du,v=(j+.5)*dv;
+    const nx=cos(u)*cos(v),ny=sin(u)*cos(v)*ct-sin(v)*st,nz=sin(u)*cos(v)*st+sin(v)*ct;
+    const light=Math.max(0, -.38*(nx*cr-ny*sr)-.72*(nx*sr+ny*cr)+.56*nz);
+    const poly=[vertices[i][j],vertices[(i+1)%m][j],vertices[(i+1)%m][(j+1)%n],vertices[i][(j+1)%n]];
+    faces.push({poly,light,z:poly.reduce((s,p)=>s+p[2],0)/4})
+ }
+ faces.sort((a,b)=>a.z-b.z);c.lineJoin="round";
+ for(const f of faces){
+   const l=f.light;
+   c.fillStyle='rgb('+Math.round(229+26*l)+','+Math.round(64+65*l+54*l**6)+','+Math.round(14+37*l+86*l**6)+')';
+   c.strokeStyle="#69240d";c.lineWidth=.85;
+   c.beginPath();c.moveTo(f.poly[0][0],f.poly[0][1]);for(let k=1;k<4;k++)c.lineTo(f.poly[k][0],f.poly[k][1]);c.closePath();c.fill();c.stroke();
+ }
+}
+function update(){if(!scheduled){scheduled=true;requestAnimationFrame(draw)}}
+el.onpointerdown=e=>{held=true;dx=e.clientX;dy=e.clientY;el.setPointerCapture(e.pointerId)};
+el.onpointermove=e=>{if(!held)return;roll+=(e.clientX-dx)*.013;tilt+=(e.clientY-dy)*.013;dx=e.clientX;dy=e.clientY;update()};
+el.onlostpointercapture=el.onpointercancel=el.onpointerup=()=>held=false;
+el.onkeydown=e=>{if(e.key==='Home')start();else if(e.key=='ArrowLeft')roll-=.14;else if(e.key=='ArrowRight')roll+=.14;else if(e.key=='ArrowUp')tilt-=.14;else if(e.key=='ArrowDown')tilt+=.14;else return;e.preventDefault();update()};
+document.querySelector('button').onclick=start;start();
+new ResizeObserver(update).observe(el);
+</script></body></html>
