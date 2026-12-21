@@ -1,0 +1,123 @@
+SUMBU  /  Aljabar Linear  /  Versi 2
+Versi latihan lokal untuk Windows 10 atau 11
+
+SUDAH MEMAKAI VERSI LAMA?
+   Hentikan server lama dengan Ctrl+C. Ekstrak versi ini di folder baru.
+   Buka folder Sumbu, lalu klik dua kali MULAI.bat. Versi lama tetap ada.
+   Tidak perlu memasang ulang Python atau VS Code.
+
+HOME DAN IDENTITAS TIM
+   1. Klik Edit tim pada bagian Tim penyusun di Home.
+   2. Isi nomor kelompok, kelas, tiga nama dan Student ID. Kolom boleh
+      kosong. Nomor disimpan sebagai teks agar nol di depan tidak hilang.
+   3. Klik Simpan perubahan. Untuk mengosongkan, hapus isi kolom lalu simpan.
+   4. Seret objek pada Home untuk memutar torus. Gunakan tombol panah
+      melingkar untuk kembali ke posisi awal. Buka Operasi vektor atau
+      Transformasi untuk mulai mencoba rumus.
+   5. Jika tombol Edit tim tidak terlihat, buka lewat MULAI.bat. Editor
+      tersedia ketika server hanya menerima koneksi dari komputer sendiri.
+   6. Profil tersimpan di .streamlit/tim.json pada folder proyek ini.
+      Saat pindah laptop, salin file tersebut bila ingin membawa profil.
+      File ini diabaikan Git. Sebelum menyebarkan salinan folder, periksa
+      agar data yang bersifat pribadi tidak ikut terkirim.
+
+   Jika kelak ingin menampilkan profil pada versi publik, salin data
+   yang sudah disepakati tim ke tim-publik.json di sebelah app.py.
+   Hapus nilai Student ID yang ingin dirahasiakan. Anggap setiap data di
+   file publik bisa dilihat siapa saja. Server publik hanya membaca
+   tim-publik.json. Tidak ada nama atau nomor mahasiswa di paket awal.
+
+1. PERSIAPAN
+   Klik kanan ZIP lalu pilih Extract All. Buka folder hasil ekstrak.
+   Jangan jalankan berkas dari dalam ZIP. Simpan proyek di lokasi yang
+   bisa ditulis, misalnya Documents\Sumbu. Tidak perlu akses administrator.
+
+   Jika belum punya Python, pasang Python Install Manager dari
+   https://www.python.org/downloads/ lalu buka PowerShell baru dan ketik
+
+   pymanager install 3.12
+
+   Cek dengan perintah berikut
+
+   py -3.12 --version
+
+   Jika muncul Python 3.12.x, laptop sudah siap.
+
+2. MENJALANKAN
+   Klik dua kali MULAI.bat. Saat pertama dijalankan, program membuat
+   folder .venv dan memasang paket di requirements.txt. Internet hanya
+   diperlukan untuk pemasangan. Tunggu sampai jendela browser terbuka.
+   Jika ada pertanyaan email, tekan Enter untuk melewati.
+   Kalau browser tidak muncul, buka alamat 127.0.0.1 yang dicetak di terminal.
+   Biarkan jendela terminal terbuka selama aplikasi dipakai.
+   Untuk berhenti, tekan Ctrl+C di terminal. Jika diminta konfirmasi,
+   tekan Y lalu Enter. Untuk membuka lagi, jalankan kembali MULAI.bat.
+
+   Peluncur membatasi akses ke komputer sendiri (127.0.0.1).
+   Tidak perlu akun dan tidak ada fungsi publikasi otomatis.
+   Aplikasi memproses gambar yang diunggah di memori komputer ini.
+   Simpan PNG sebelum pindah menu. Pergantian menu atau muat ulang
+   halaman dapat mengembalikan nilai awal.
+
+3. UJI COBA CEPAT
+   - Vektor > Penjumlahan. A=(4,1), B=(1,3) menghasilkan (5,4).
+     Klik Lihat langkah perhitungan. Ubah x vektor A menjadi 3.5
+     lalu tekan Enter. Hasil berubah menjadi (4.5,4).
+   - Klik Atur ulang lalu pilih Cross product. Mode 3D otomatis aktif.
+     A=(4,1,2), B=(1,3,1) menghasilkan (-5,-2,11). Seret untuk memutar.
+   - Sudut antarvektor. Masukkan (1,0) dan (0,1) pada 2D. Hasil 90°.
+   - Proyeksi A pada B. Jika B nol, peringatan akan tampil.
+   - Transformasi > Rotasi. Gunakan gambar bawaan. Ubah sudut menjadi 90°.
+     Panah putih yang semula ke atas akan mengarah ke kiri.
+   - Unggah PNG, JPEG atau WebP. Uji skala, refleksi, shearing dan
+     translasi. Klik Unduh hasil PNG. Coba translasi (0,0) untuk melihat
+     bahwa hasil sama dengan gambar asli.
+
+4. MEMBUKA DI VS CODE
+   Pilih File > Open Folder, pilih folder berisi app.py. Buka Terminal >
+   New Terminal. Jika ingin menjalankan manual sejak awal, lakukan
+   satu baris setiap kali. Dua baris pertama cukup sekali.
+
+   py -3.12 -m venv .venv
+   .\.venv\Scripts\python.exe -m pip install -r requirements.txt
+   .\.venv\Scripts\python.exe -m streamlit run app.py --server.address=127.0.0.1 --browser.serverAddress=127.0.0.1
+
+   Jika instalasi gagal, cek internet dan ulangi pemasangan. Jika folder
+   dipindahkan, ubah nama .venv menjadi .venv-lama lalu jalankan MULAI.bat.
+   Jika grafik 3D kosong, coba browser desktop yang mendukung WebGL.
+   Jika Windows tidak mengizinkan berkas .bat, gunakan perintah manual.
+
+5. ISI PROYEK
+   local.py           Pembuka browser lokal untuk MULAI.bat
+   app.py             Home, navigasi dan tampilan Streamlit
+   team.py            Formulir dan penyimpanan data tim
+   torus.html         Diagram 3D interaktif pada Home
+   test_team.py       Pengujian penyimpanan dan mode baca saja
+   italic.ttf         Fraunces Italic, lisensi di FRAUNCES-LICENSE.txt
+   algebra.py         Rumus dan langkah 8 operasi vektor
+   charts.py          Visualisasi 2D dan 3D
+   geometry.py        Matriks, contoh bawaan dan pemetaan gambar
+   style.css          Tampilan dan tata letak
+   .streamlit         Konfigurasi aplikasi
+   requirements.txt   Daftar paket Python
+   test_sumbu.py      Tes otomatis. Jalankan dari folder aplikasi dengan
+                      .\.venv\Scripts\python.exe -m unittest test_sumbu test_team
+   font*.ttf          DM Sans, lisensi OFL dalam FONT-LICENSE.txt
+
+6. CATATAN MATEMATIKA
+   Input vektor menerima angka dari -100 sampai 100. Gunakan titik
+   desimal. Perhitungan memakai presisi penuh, tampilan hingga lima
+   angka signifikan. Sudut dinyatakan dalam derajat. Pada proyeksi,
+   A diproyeksikan pada arah B. Pada grafik dot product, garis bantu
+   menunjukkan proyeksi A pada arah B bila B bukan vektor nol.
+
+   Matriks 3 x 3 memakai koordinat homogen, vektor kolom (x, y, 1).
+   Titik asal berada di pusat gambar, x ke kanan, y ke atas. Matriks
+   memetakan titik sumber ke hasil. Untuk setiap piksel hasil, Pillow
+   mencari piksel sumber dengan matriks invers. Area transparan ikut
+   disimpan agar pergeseran terlihat. Semua transformasi dihitung dari
+   gambar awal. Batas unggahan 10 MB dan 20 megapiksel, sisi terpanjang
+   gambar kerja 1600 px dan kanvas hasil paling panjang 2400 px.
+
+Versi ini untuk uji lokal. Belum ada repositori publik, tautan Cloud,
+video presentasi, atau laporan pengumpulan kelompok.
